@@ -1,0 +1,255 @@
+@startuml
+title Diagrama de Classes - NextStep English
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' =========================
+' ENUMS
+' =========================
+
+enum NivelIngles {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+}
+
+enum Dificuldade {
+  FACIL
+  MEDIA
+  DIFICIL
+}
+
+' =========================
+' USUÁRIOS
+' =========================
+
+class Aluno {
+  +Long id
+  +String nome
+  +String matricula
+  +String email
+  +String senha
+
+  +login()
+  +visualizarTurmas()
+  +responderQuiz()
+  +jogar()
+  +visualizarRanking()
+}
+
+class Professor {
+  +Long id
+  +String nome
+  +String email
+  +String senha
+  +String telefone
+  +String bio
+  +Boolean ativo
+  +String codigoValidacao
+  +LocalDateTime dataExpiracaoCodigo
+
+  +login()
+  +criarTurma()
+  +gerenciarTurma()
+  +criarQuiz()
+  +criarArtigo()
+  +acompanharClasse()
+}
+
+' =========================
+' TURMAS
+' =========================
+
+class Turma {
+  +Long idTurma
+  +String nome
+  +String serie
+
+  +adicionarAluno()
+  +removerAluno()
+  +listarAlunos()
+}
+
+class Enturmacao {
+  +Long idEnturmacao
+  +LocalDate dataEnturmacao
+  +String nomeAluno
+  +String nomeTurma
+
+  +enturmarAluno()
+  +cancelarEnturmacao()
+}
+
+class Alocacao {
+  +Long idAlocacao
+  +LocalDate dataAlocacao
+  +String nomeTurma
+
+  +registrar()
+  +atualizarStatus()
+}
+
+Professor "1" -- "0..*" Turma : gerencia
+Turma "0..*" -- "0..*" Aluno : possui
+
+Aluno "1" -- "0..*" Enturmacao
+Turma "1" -- "0..*" Enturmacao
+
+Professor "1" -- "0..*" Alocacao
+Turma "1" -- "0..*" Alocacao
+
+' =========================
+' QUIZZES
+' =========================
+
+class Quiz {
+  +Long id
+  +String titulo
+  +String descricao
+  +NivelIngles nivelIngles
+  +LocalDateTime dataCriacao
+
+  +adicionarQuestao()
+  +removerQuestao()
+}
+
+class Questao {
+  +Long id
+  +String enunciado
+  +Dificuldade dificuldade
+  +Integer pontos
+
+  +validarResposta()
+}
+
+class Alternativa {
+  +Long id
+  +String texto
+  +Boolean correta
+}
+
+Professor "1" -- "0..*" Quiz : cria
+Quiz "0..*" -- "0..*" Turma : vinculado a
+Quiz "1" -- "1..*" Questao
+Questao "1" -- "2..*" Alternativa
+
+Quiz --> NivelIngles
+Questao --> Dificuldade
+
+' =========================
+' RESULTADOS DOS QUIZZES
+' =========================
+
+class ResultadoQuiz {
+  +Long id
+  +Integer pontuacao
+  +Integer totalPontos
+  +Double percentual
+  +LocalDateTime dataResposta
+
+  +calcularPontuacao()
+  +finalizar()
+}
+
+class ResultadoQuestao {
+  +Long id
+  +Boolean correta
+}
+
+Aluno "1" -- "0..*" ResultadoQuiz
+Quiz "1" -- "0..*" ResultadoQuiz
+Turma "1" -- "0..*" ResultadoQuiz
+
+ResultadoQuiz "1" -- "1..*" ResultadoQuestao
+Questao "1" -- "0..*" ResultadoQuestao
+Alternativa "1" -- "0..*" ResultadoQuestao : selecionada
+
+' =========================
+' JOGOS E RANKING
+' =========================
+
+class Pontuacao {
+  +Long id
+  +String nomeJogo
+  +Integer pontuacao
+  +LocalDateTime dataRegistro
+
+  +registrarPontuacao()
+  +calcularRanking()
+}
+
+Aluno "1" -- "0..*" Pontuacao
+
+' =========================
+' ARTIGOS, RESPOSTAS E RESENHAS
+' =========================
+
+class Artigo {
+  +Long id
+  +String titulo
+  +String conteudo
+  +String url
+  +String tipoAutor
+  +LocalDateTime dataCriacao
+
+  +publicar()
+  +editar()
+  +excluir()
+}
+
+class RespostaArtigo {
+  +Long id
+  +String conteudo
+  +LocalDateTime dataResposta
+  +LocalDateTime dataAvaliacao
+  +Integer nota
+
+  +enviarResposta()
+  +avaliarResposta()
+  +reenviarResposta()
+}
+
+class Resenha {
+  +Long id
+  +String conteudo
+  +LocalDateTime dataCriacao
+  +Long autorId
+  +String autorNome
+
+  +criar()
+  +editar()
+  +excluir()
+}
+
+Professor "0..1" -- "0..*" Artigo : escreve
+Aluno "0..1" -- "0..*" Artigo : escreve
+Turma "0..1" -- "0..*" Artigo : vincula
+
+Artigo "1" -- "0..*" RespostaArtigo
+Aluno "1" -- "0..*" RespostaArtigo
+
+Artigo "1" -- "0..*" Resenha
+
+' =========================
+' CHATBOT
+' =========================
+
+class ChatbotBFF <<serviço externo>> {
+  +POST /api/chat
+  +gerarResposta()
+  +validarMensagem()
+}
+
+class GroqAPI <<API externa>> {
+  +gerarRespostaTutor()
+}
+
+Aluno ..> ChatbotBFF : utiliza
+Professor ..> ChatbotBFF : utiliza
+ChatbotBFF ..> GroqAPI : consome
+
+@enduml

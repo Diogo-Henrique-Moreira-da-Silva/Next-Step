@@ -1,0 +1,196 @@
+@startuml
+title Diagrama Lógico - NextStep English
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+entity "PROFESSOR" as professor {
+  + id : BIGINT <<PK>>
+  --
+  nome : VARCHAR(255)
+  email : VARCHAR(255) <<UNIQUE>>
+  senha : VARCHAR(255)
+  telefone : VARCHAR(255)
+  bio : VARCHAR(255)
+  codigo_validacao : VARCHAR(255)
+  data_expiracao_codigo : TIMESTAMP
+}
+
+entity "ALUNO" as aluno {
+  + id : BIGINT <<PK>>
+  --
+  nome : VARCHAR(255)
+  matricula : VARCHAR(255) <<UNIQUE>>
+  email : VARCHAR(255) <<UNIQUE>>
+  senha : VARCHAR(255)
+}
+
+entity "TURMA" as turma {
+  + id_turma : BIGINT <<PK>>
+  --
+  nome : VARCHAR(255)
+  serie : VARCHAR(255)
+  id_admin : BIGINT <<FK>>
+}
+
+entity "TURMA_ALUNO" as turma_aluno {
+  + turma_id : BIGINT <<PK, FK>>
+  + aluno_id : BIGINT <<PK, FK>>
+}
+
+entity "ENTURMACAO" as enturmacao {
+  + id_enturmacao : BIGINT <<PK>>
+  --
+  id_aluno : BIGINT <<FK>>
+  id_turma : BIGINT <<FK>>
+  data_enturmacao : DATE
+  nome_aluno : VARCHAR(255)
+  nome_turma : VARCHAR(255)
+}
+
+entity "ALOCACAO" as alocacao {
+  + id_alocacao : BIGINT <<PK>>
+  --
+  id_professor : BIGINT <<FK>>
+  id_turma : BIGINT <<FK>>
+  data_alocacao : DATE
+  nome_turma : VARCHAR(255)
+}
+
+entity "QUIZ" as quiz {
+  + id : BIGINT <<PK>>
+  --
+  professor_id : BIGINT <<FK>>
+  titulo : VARCHAR(255)
+  descricao : VARCHAR(255)
+  nivel_ingles : VARCHAR(255)
+  data_criacao : TIMESTAMP
+}
+
+entity "QUIZ_TURMA" as quiz_turma {
+  + quiz_id : BIGINT <<PK, FK>>
+  + turma_id : BIGINT <<PK, FK>>
+}
+
+entity "QUESTAO" as questao {
+  + id : BIGINT <<PK>>
+  --
+  quiz_id : BIGINT <<FK>>
+  enunciado : VARCHAR(255)
+  dificuldade : VARCHAR(255)
+  pontos : INT
+}
+
+entity "ALTERNATIVA" as alternativa {
+  + id : BIGINT <<PK>>
+  --
+  questao_id : BIGINT <<FK>>
+  texto : VARCHAR(255)
+  correta : BOOLEAN
+}
+
+entity "RESULTADO_QUIZ" as resultado_quiz {
+  + id : BIGINT <<PK>>
+  --
+  aluno_id : BIGINT <<FK>>
+  quiz_id : BIGINT <<FK>>
+  turma_id : BIGINT <<FK>>
+  pontuacao : INT
+  total_pontos : INT
+  percentual : DOUBLE
+  data_resposta : TIMESTAMP
+}
+
+entity "RESULTADO_QUESTAO" as resultado_questao {
+  + id : BIGINT <<PK>>
+  --
+  resultado_quiz_id : BIGINT <<FK>>
+  questao_id : BIGINT <<FK>>
+  alternativa_selecionada_id : BIGINT <<FK>>
+  correta : BOOLEAN
+}
+
+entity "PONTUACAO" as pontuacao {
+  + id : BIGINT <<PK>>
+  --
+  aluno_id : BIGINT <<FK>>
+  nome_jogo : VARCHAR(255)
+  pontuacao : INT
+  data_registro : TIMESTAMP
+}
+
+entity "ARTIGO" as artigo {
+  + id : BIGINT <<PK>>
+  --
+  id_professor : BIGINT <<FK>>
+  id_aluno : BIGINT <<FK>>
+  id_turma : BIGINT <<FK>>
+  titulo : VARCHAR(255)
+  conteudo : TEXT
+  url : VARCHAR(255)
+  tipo_autor : VARCHAR(255)
+  data_criacao : TIMESTAMP
+}
+
+entity "RESPOSTA_ARTIGO" as resposta_artigo {
+  + id : BIGINT <<PK>>
+  --
+  id_artigo : BIGINT <<FK>>
+  id_aluno : BIGINT <<FK>>
+  conteudo : TEXT
+  data_resposta : TIMESTAMP
+  data_avaliacao : TIMESTAMP
+  nota : INT
+}
+
+entity "RESENHA" as resenha {
+  + id : BIGINT <<PK>>
+  --
+  id_artigo : BIGINT <<FK>>
+  conteudo : TEXT
+  data_criacao : TIMESTAMP
+  autor_id : BIGINT
+  autor_nome : VARCHAR(255)
+}
+
+' =========================
+' RELACIONAMENTOS
+' =========================
+
+professor ||--o{ turma : gerencia
+professor ||--o{ alocacao : possui
+turma ||--o{ alocacao : recebe
+
+turma ||--o{ turma_aluno : possui
+aluno ||--o{ turma_aluno : participa
+
+turma ||--o{ enturmacao : possui
+aluno ||--o{ enturmacao : realiza
+
+professor ||--o{ quiz : cria
+quiz ||--o{ questao : possui
+questao ||--o{ alternativa : possui
+
+quiz ||--o{ quiz_turma : vincula
+turma ||--o{ quiz_turma : recebe
+
+aluno ||--o{ resultado_quiz : responde
+quiz ||--o{ resultado_quiz : gera
+turma ||--o{ resultado_quiz : registra
+
+resultado_quiz ||--o{ resultado_questao : detalha
+questao ||--o{ resultado_questao : avaliada
+alternativa ||--o{ resultado_questao : selecionada
+
+aluno ||--o{ pontuacao : registra
+
+professor ||--o{ artigo : escreve
+aluno ||--o{ artigo : escreve
+turma ||--o{ artigo : vincula
+
+artigo ||--o{ resposta_artigo : recebe
+aluno ||--o{ resposta_artigo : envia
+
+artigo ||--o{ resenha : possui
+
+@enduml

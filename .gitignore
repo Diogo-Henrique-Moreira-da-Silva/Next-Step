@@ -1,0 +1,21 @@
+# Variáveis de ambiente — NUNCA comitar arquivos .env com chaves reais
+.env
+.env.local
+.env.*.local
+
+# Dependências
+node_modules/
+
+# Build outputs
+dist/
+build/
+target/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+*.iml

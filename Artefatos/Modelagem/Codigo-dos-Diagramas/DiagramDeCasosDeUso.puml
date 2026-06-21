@@ -1,0 +1,112 @@
+@startuml
+title Diagrama de Casos de Uso - NextStep English
+
+left to right direction
+
+actor "Aluno" as Aluno
+actor "Professor" as Professor
+
+rectangle "NextStep English" {
+
+  usecase "Cadastrar-se" as UC_Cadastrar
+  usecase "Realizar login" as UC_Login
+  usecase "Redefinir senha" as UC_RedefinirSenha
+
+  usecase "Visualizar turmas" as UC_VisualizarTurmas
+  usecase "Visualizar artigos" as UC_VisualizarArtigos
+  usecase "Responder artigo" as UC_ResponderArtigo
+  usecase "Criar artigo" as UC_CriarArtigoAluno
+
+  usecase "Responder quiz" as UC_ResponderQuiz
+  usecase "Visualizar resultado\ndo quiz" as UC_ResultadoQuiz
+
+  usecase "Selecionar jogo" as UC_SelecionarJogo
+  usecase "Jogar minigame" as UC_Jogar
+  usecase "Calcular pontuacao" as UC_CalcularPontuacao
+  usecase "Armazenar pontuacao" as UC_ArmazenarPontuacao
+  usecase "Visualizar ranking" as UC_Ranking
+  usecase "Visualizar historico\nde pontuacao" as UC_Historico
+
+  usecase "Usar chatbot" as UC_Chatbot
+
+  usecase "Gerenciar turmas" as UC_GerenciarTurmas
+  usecase "Adicionar aluno\na turma" as UC_AdicionarAluno
+  usecase "Remover aluno\nda turma" as UC_RemoverAluno
+  usecase "Visualizar alunos\nda turma" as UC_VisualizarAlunos
+
+  usecase "Gerenciar quizzes" as UC_GerenciarQuizzes
+  usecase "Criar quiz" as UC_CriarQuiz
+  usecase "Editar quiz" as UC_EditarQuiz
+  usecase "Excluir quiz" as UC_ExcluirQuiz
+  usecase "Adicionar questao" as UC_AdicionarQuestao
+  usecase "Remover questao" as UC_RemoverQuestao
+
+  usecase "Gerenciar artigos" as UC_GerenciarArtigos
+  usecase "Publicar artigo" as UC_PublicarArtigo
+  usecase "Editar artigo" as UC_EditarArtigo
+  usecase "Excluir artigo" as UC_ExcluirArtigo
+  usecase "Avaliar resposta\nde artigo" as UC_AvaliarResposta
+
+  usecase "Acompanhar desempenho\nda classe" as UC_AcompanharClasse
+  usecase "Visualizar resultados\ndos alunos" as UC_ResultadosAlunos
+  usecase "Visualizar ranking\nda turma" as UC_RankingTurma
+}
+
+' =========================
+' ALUNO
+' =========================
+
+Aluno --> UC_Cadastrar
+Aluno --> UC_Login
+Aluno --> UC_RedefinirSenha
+
+Aluno --> UC_VisualizarTurmas
+Aluno --> UC_VisualizarArtigos
+
+Aluno --> UC_ResponderQuiz
+Aluno --> UC_ResultadoQuiz
+
+Aluno --> UC_SelecionarJogo
+Aluno --> UC_Ranking
+Aluno --> UC_Historico
+Aluno --> UC_Chatbot
+
+UC_VisualizarArtigos ..> UC_ResponderArtigo : <<include>>
+UC_SelecionarJogo ..> UC_Jogar : <<include>>
+UC_Jogar ..> UC_CalcularPontuacao : <<include>>
+UC_Jogar ..> UC_ArmazenarPontuacao : <<include>>
+
+UC_ResponderQuiz ..> UC_ResultadoQuiz : <<include>>
+
+' =========================
+' PROFESSOR
+' =========================
+
+Professor --> UC_Login
+Professor --> UC_RedefinirSenha
+
+Professor --> UC_GerenciarTurmas
+Professor --> UC_GerenciarQuizzes
+Professor --> UC_GerenciarArtigos
+Professor --> UC_AcompanharClasse
+
+UC_GerenciarTurmas ..> UC_AdicionarAluno : <<include>>
+UC_GerenciarTurmas ..> UC_RemoverAluno : <<include>>
+UC_GerenciarTurmas ..> UC_VisualizarAlunos : <<include>>
+
+UC_GerenciarQuizzes ..> UC_CriarQuiz : <<include>>
+UC_GerenciarQuizzes ..> UC_EditarQuiz : <<include>>
+UC_GerenciarQuizzes ..> UC_ExcluirQuiz : <<include>>
+UC_CriarQuiz ..> UC_AdicionarQuestao : <<include>>
+UC_EditarQuiz ..> UC_AdicionarQuestao : <<include>>
+UC_EditarQuiz ..> UC_RemoverQuestao : <<include>>
+
+UC_GerenciarArtigos ..> UC_PublicarArtigo : <<include>>
+UC_GerenciarArtigos ..> UC_EditarArtigo : <<include>>
+UC_GerenciarArtigos ..> UC_ExcluirArtigo : <<include>>
+UC_GerenciarArtigos ..> UC_AvaliarResposta : <<include>>
+
+UC_AcompanharClasse ..> UC_ResultadosAlunos : <<include>>
+UC_AcompanharClasse ..> UC_RankingTurma : <<include>>
+
+@enduml
