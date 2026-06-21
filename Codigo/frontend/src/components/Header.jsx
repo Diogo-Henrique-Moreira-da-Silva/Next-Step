@@ -68,7 +68,7 @@ export default function Header() {
             </motion.div>
 
             <span className="text-2xl font-black tracking-tight text-secondary transition-colors group-hover:text-primary">
-              Next  <span className="text-primary">Step</span>
+              NextStep  <span className="text-primary">English</span>
             </span>
           </Link>
 

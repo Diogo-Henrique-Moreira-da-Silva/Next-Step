@@ -44,7 +44,9 @@ public class SecurityConfig {
                 "http://localhost:5173",
                 "http://localhost:3000",
                 "https://pmg-es-2026-1-ti4-3170100-nextstep.vercel.app",
-                "https://activityschool.vercel.app"
+                "https://activityschool.vercel.app",
+                "https://nextstepschool.vercel.app",
+                "https://achieveitidiomas.vercel.app"
         ));
 
         config.setAllowedMethods(List.of(
